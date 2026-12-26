@@ -57,3 +57,6 @@ dialog form{display:grid;gap:11px;margin-top:10px}
   #view{width:100%;padding:24px}
   #toast{bottom:20px}
 }
+#debtrows{display:grid;gap:8px}
+.debtrow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.9fr) auto;gap:6px;align-items:center}
+.debtrow input{min-width:0;padding:8px 5px;font-size:15px}

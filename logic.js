@@ -14,43 +14,43 @@
     return price;
   };
 
-  // Aturan: uang mengisi bulan saat membayar dulu, lalu mundur ke bulan-bulan sebelumnya
-  // yang belum lunas; kalau masih sisa, dianggap bayar di muka bulan berikutnya.
-  function schedule(t, payments, today) {
+  // Uang mengisi sewa bulan saat membayar dulu. Sisanya mengurangi hutang per bulan yang diisi manual,
+  // dari bulan terbaru ke yang lama (hanya oleh pembayaran sesudah daftar itu diisi), lalu bayar di muka.
+  function rentStatus(t, payments, today) {
     const start = mIndex(t.start_month);
     const end = t.end_month ? mIndex(t.end_month) : Infinity;
+    const since = Date.parse(t.debt_at || 0);
     const paid = new Map();
-    let surplus = 0, last = start - 1;
+    const debts = new Map();
+    for (const d of t.debts || []) debts.set(mIndex(d.m), (debts.get(mIndex(d.m)) || 0) + Number(d.a));
+    const debtOrder = [...debts.keys()].sort((a, b) => b - a);
+    let surplus = 0;
     const sorted = [...payments].sort((a, b) =>
       a.date.localeCompare(b.date) || String(a.created_at || "").localeCompare(String(b.created_at || "")));
     for (const p of sorted) {
       let rest = Number(p.amount);
       const fill = i => {
+        if (i < start || i > end) return;
         const take = Math.min(rest, priceAt(t.rates, i) - (paid.get(i) || 0));
-        if (take > 0) { paid.set(i, (paid.get(i) || 0) + take); rest -= take; last = Math.max(last, i); }
+        if (take > 0) { paid.set(i, (paid.get(i) || 0) + take); rest -= take; }
       };
-      const pm = mIndex(p.date);
-      for (let i = Math.min(pm, end); i >= start && rest > 0; i--) fill(i);
-      for (let i = Math.max(pm + 1, start), n = 0; i <= end && rest > 0 && n < 600; i++, n++) fill(i);
+      const m = mIndex(p.date);
+      if (!debts.has(m)) fill(m);          // bulan yang sudah ada di daftar hutang dibayar lewat daftar itu
+      if (Date.parse(p.created_at) >= since) for (const i of debtOrder) {
+        const cut = Math.min(rest, debts.get(i)); debts.set(i, debts.get(i) - cut); rest -= cut;
+      }
+      for (let i = Math.max(m + 1, start), n = 0; i <= end && rest > 0 && n < 600; i++, n++) fill(i);
       surplus += rest;
     }
     const now = mIndex(today);
-    const until = Math.max(Math.min(now, end), last);
-    const months = [];
-    for (let i = start; i <= until; i++) {
-      const price = priceAt(t.rates, i), got = paid.get(i) || 0, due = dueDate(i, t.due_day);
-      months.push({
-        key: mKey(i), price, paid: got, left: Math.max(price - got, 0), due,
-        status: got >= price ? "lunas" : got > 0 ? "sebagian" : "belum",
-        overdue: got < price && today > due
-      });
+    let current = null;
+    if (now >= start && now <= end) {
+      const price = priceAt(t.rates, now), got = paid.get(now) || 0, due = dueDate(now, t.due_day);
+      current = { key: mKey(now), price, paid: got, left: Math.max(price - got, 0), due, overdue: got < price && today > due };
     }
-    return {
-      months, surplus,
-      arrears: months.filter(m => m.overdue).reduce((s, m) => s + m.left, 0),
-      arrearMonths: months.filter(m => m.overdue),
-      current: months.find(m => m.key === mKey(now)) || null
-    };
+    const advance = [...paid.keys()].filter(i => i > now).sort((a, b) => a - b).map(mKey);
+    const debtMonths = [...debts].filter(([, a]) => a > 0).sort((a, b) => a[0] - b[0]).map(([i, a]) => ({ m: mKey(i), a }));
+    return { current, debt: debtMonths.reduce((s, d) => s + d.a, 0), debtMonths, surplus, advance };
   }
 
   const total = (list, type) => list.filter(x => x.type === type).reduce((s, x) => s + Number(x.amount), 0);
@@ -81,6 +81,6 @@
     return [...map.values()].sort((a, b) => b.total - a.total);
   }
 
-  const api = { mIndex, mKey, dueDate, priceAt, schedule, total, balances, byPerson, cleanName };
+  const api = { mIndex, mKey, dueDate, priceAt, rentStatus, total, balances, byPerson, cleanName };
   if (typeof module !== "undefined") module.exports = api; else root.Logic = api;
 })(this);

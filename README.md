@@ -25,15 +25,16 @@ Tidak perlu email dan tidak perlu mengatur Authentication di Supabase.
 ## Cara pakai
 1. **Atur > Ubah saldo awal**: isi uang kas dan bank saat ini.
 2. **Kontrakan > + Kontrakan**, lalu **+ Penyewa**.
-   - *Mulai ditagih dari bulan* = bulan tertua yang belum dibayar, atau bulan depan/ini jika tidak ada tunggakan.
-3. Tombol **Bayar** otomatis menambah saldo kas/bank. Jangan diinput lagi di Arus Kas.
-4. **Hutang Rumah**: data pembeli, cicilan, dan status sertifikat.
-5. **Arus Kas**: isi *Untuk siapa* agar muncul rekap per orang.
+3. **Isi hutang**: klik **+ Bulan**, pilih bulan dan jumlahnya. Bulan yang lewat tanpa dibayar **tidak** otomatis masuk daftar.
+4. Tombol **Bayar** otomatis menambah saldo kas/bank. Jangan diinput lagi di Arus Kas.
+   Uang mengisi sewa bulan saat bayar dulu, sisanya mengurangi hutang dari bulan terbaru, lalu jadi bayar di muka.
+5. **Hapus** kontrakan, penyewa, atau pembeli ikut menghapus pembayarannya dari Arus Kas.
+   Kalau penyewa hanya pindah dan riwayatnya mau disimpan, pakai **Penyewa keluar**.
+6. **Hutang Rumah**: data pembeli, cicilan, dan status sertifikat.
+7. **Arus Kas**: isi *Untuk siapa* agar muncul rekap per orang.
 
-### Aturan pembagian pembayaran sewa
-Uang mengisi **bulan saat membayar** dulu, lalu mundur ke bulan sebelumnya yang belum lunas,
-dan sisanya menjadi bayar di muka. Bulan ditentukan dari *tanggal bayar*.
-Contoh: sewa 500rb, Januari belum bayar. Februari bayar 700rb: Februari lunas, Januari kurang 300rb.
+## Pembaruan dari versi sebelumnya
+Jalankan `update.sql` di SQL Editor **dulu**, baru unggah file yang baru ke GitHub.
 
 ## Keamanan & catatan
 - Data hanya bisa dibuka setelah login, walaupun kode web-nya publik.
