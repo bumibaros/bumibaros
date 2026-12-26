@@ -1,0 +1,43 @@
+# Buku Kontrakan
+
+Aplikasi web untuk arus kas, sewa kontrakan, dan hutang rumah. Tanpa proses build.
+
+## 1. Buat database
+1. Daftar di https://supabase.com lalu **New project**.
+2. Buka **SQL Editor**, tempel seluruh isi `supabase.sql`, klik **Run**.
+
+## 2. Sambungkan web ke database
+Di Supabase: **Project Settings** salin **Project URL** (Data API) dan **Publishable key** (API Keys).
+Tempel ke `config.js`. **Jangan pernah** memasukkan *secret key* / *service_role*.
+
+## 3. Pasang di GitHub Pages
+1. Buat repository baru di GitHub (akun gratis: pilih **Public**).
+2. **Add file > Upload files**, unggah semua file dari folder ini, **Commit**.
+3. **Settings > Pages > Deploy from a branch > main / (root) > Save**.
+4. Tunggu 1-2 menit, alamat web muncul di halaman itu. Di HP: menu browser > **Tambahkan ke layar utama**.
+
+## 4. Buat akun di web
+Buka web-nya, isi username dan PIN, klik **Buat akun**. Lakukan **segera** setelah web online,
+karena akun pertama menjadi pemilik. Pengguna lain ditambahkan dari **Atur > + Pengguna**.
+Tidak perlu email dan tidak perlu mengatur Authentication di Supabase.
+
+## Cara pakai
+1. **Atur > Ubah saldo awal**: isi uang kas dan bank saat ini.
+2. **Kontrakan > + Kontrakan**, lalu **+ Penyewa**.
+   - *Mulai ditagih dari bulan* = bulan tertua yang belum dibayar, atau bulan depan/ini jika tidak ada tunggakan.
+3. Tombol **Bayar** otomatis menambah saldo kas/bank. Jangan diinput lagi di Arus Kas.
+4. **Hutang Rumah**: data pembeli, cicilan, dan status sertifikat.
+5. **Arus Kas**: isi *Untuk siapa* agar muncul rekap per orang.
+
+### Aturan pembagian pembayaran sewa
+Uang mengisi **bulan saat membayar** dulu, lalu mundur ke bulan sebelumnya yang belum lunas,
+dan sisanya menjadi bayar di muka. Bulan ditentukan dari *tanggal bayar*.
+Contoh: sewa 500rb, Januari belum bayar. Februari bayar 700rb: Februari lunas, Januari kurang 300rb.
+
+## Keamanan & catatan
+- Data hanya bisa dibuka setelah login, walaupun kode web-nya publik.
+- PIN diacak (hash) di database. 5 kali salah = terkunci 15 menit. Sesi login berlaku 30 hari.
+- Pakai PIN yang panjang (8 angka atau lebih), jangan tanggal lahir.
+- Lupa PIN pemilik: di SQL Editor jalankan `delete from public.accounts;` lalu buat akun lagi (data keuangan tetap ada).
+- Paket gratis Supabase bisa menjeda project yang lama tidak dipakai; aktifkan lagi dari dashboard Supabase.
+- Sesekali klik **Atur > Unduh cadangan data**.

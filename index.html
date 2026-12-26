@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Buku Kontrakan</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="login" class="login" hidden>
+    <form id="loginForm" class="card">
+      <h1>Buku Kontrakan</h1>
+      <p id="loginHint" class="muted" hidden>Buat akun pemilik. Ini hanya muncul sekali.</p>
+      <label>Username <input name="username" autocomplete="username" autocapitalize="none" required></label>
+      <label>PIN <input name="pin" type="password" inputmode="numeric" pattern="[0-9]{6,12}" autocomplete="current-password" required title="6 sampai 12 angka"></label>
+      <label id="againRow" hidden>Ulangi PIN <input name="again" type="password" inputmode="numeric"></label>
+      <button class="primary">Masuk</button>
+      <p id="loginError" class="error" role="alert"></p>
+    </form>
+  </main>
+  <div id="app" hidden>
+    <nav id="nav">
+      <strong class="brand">Buku Kontrakan</strong>
+      <a href="#dashboard">Dashboard</a>
+      <a href="#kas">Arus Kas</a>
+      <a href="#kontrakan">Kontrakan</a>
+      <a href="#hutang">Hutang Rumah</a>
+      <a href="#atur">Atur</a>
+    </nav>
+    <main id="view"></main>
+  </div>
+  <dialog id="modal"></dialog>
+  <div id="toast" role="status"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
