@@ -8,6 +8,30 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Layar awal: selalu terlihat sampai aplikasi siap, dan menjelaskan kalau ada yang salah -->
+  <div id="boot" style="position:fixed;inset:0;display:grid;place-content:center;padding:24px;text-align:center;background:#f1efeb;color:#35332f;font:16px/1.6 system-ui,sans-serif;z-index:20">
+    <b>Buku Kontrakan</b>
+    <p id="bootMsg" style="max-width:420px;white-space:pre-line">Memuat...</p>
+    <noscript>Aktifkan JavaScript di browser Anda.</noscript>
+  </div>
+  <script>
+    var bootProblems = [];
+    function bootError(text) {
+      var el = document.getElementById("bootMsg");
+      if (bootProblems.indexOf(text) < 0) bootProblems.push(text);
+      el.textContent = "Aplikasi belum bisa dibuka:\n" + bootProblems.join("\n");
+    }
+    window.addEventListener("error", function (e) {
+      if (document.getElementById("boot").hidden) return;
+      var t = e.target;
+      if (t && t !== window) bootError("File tidak ditemukan: " + (t.getAttribute("src") || t.getAttribute("href")));
+      else bootError("Kesalahan di " + String(e.filename || "script").split("/").pop() + " baris " + e.lineno + ": " + e.message);
+    }, true);
+    setTimeout(function () {
+      if (!document.getElementById("boot").hidden && !bootProblems.length)
+        document.getElementById("bootMsg").textContent = "Masih memuat... Cek koneksi internet, lalu muat ulang halaman.";
+    }, 10000);
+  </script>
   <main id="login" class="login" hidden>
     <form id="loginForm" class="card">
       <h1>Buku Kontrakan</h1>
@@ -32,7 +56,7 @@
   </div>
   <dialog id="modal"></dialog>
   <div id="toast" role="status"></div>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-lib.js"></script>
   <script src="config.js"></script>
   <script src="logic.js"></script>
   <script src="app.js"></script>

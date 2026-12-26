@@ -12,7 +12,8 @@ Tempel ke `config.js`. **Jangan pernah** memasukkan *secret key* / *service_role
 
 ## 3. Pasang di GitHub Pages
 1. Buat repository baru di GitHub (akun gratis: pilih **Public**).
-2. **Add file > Upload files**, unggah semua file dari folder ini, **Commit**.
+2. Ekstrak zip dulu. Lalu **Add file > Upload files**, unggah **semua file** berikut (langsung, bukan di dalam folder), **Commit**:
+   `index.html`, `style.css`, `app.js`, `logic.js`, `config.js`, `supabase-lib.js` (`supabase.sql` dan `README.md` boleh ikut).
 3. **Settings > Pages > Deploy from a branch > main / (root) > Save**.
 4. Tunggu 1-2 menit, alamat web muncul di halaman itu. Di HP: menu browser > **Tambahkan ke layar utama**.
 
@@ -41,3 +42,15 @@ Contoh: sewa 500rb, Januari belum bayar. Februari bayar 700rb: Februari lunas, J
 - Lupa PIN pemilik: di SQL Editor jalankan `delete from public.accounts;` lalu buat akun lagi (data keuangan tetap ada).
 - Paket gratis Supabase bisa menjeda project yang lama tidak dipakai; aktifkan lagi dari dashboard Supabase.
 - Sesekali klik **Atur > Unduh cadangan data**.
+
+## Kalau web tidak terbuka
+- Halaman akan menuliskan penyebabnya. Perbaiki file yang disebut, unggah ulang, tunggu 1-2 menit.
+- Muat ulang tanpa cache: di komputer Ctrl+Shift+R; di HP buka di tab penyamaran.
+- Jangan membuka `index.html` langsung dari dalam zip; pakai alamat GitHub Pages.
+- Isi `config.js` yang benar bentuknya seperti ini (tanda kutip lurus `"`):
+  ```js
+  window.CONFIG = {
+    SUPABASE_URL: "https://abcdefgh.supabase.co",
+    SUPABASE_KEY: "sb_publishable_xxxxxxxx"
+  };
+  ```

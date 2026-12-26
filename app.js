@@ -1,5 +1,15 @@
 (() => {
 const L = window.Logic, C = window.CONFIG;
+// Periksa dulu semua yang dibutuhkan, supaya tidak pernah layar kosong
+if (!window.supabase) return bootError("supabase-lib.js tidak terbaca. Unggah ulang file itu.");
+if (!L) return bootError("logic.js tidak terbaca. Unggah ulang file itu.");
+if (!C) return bootError("config.js tidak terbaca. Cek tanda kutip dan koma di file itu.");
+const url = String(C.SUPABASE_URL || "").trim().replace(/\/(rest\/v1)?\/*$/, "");
+const key = String(C.SUPABASE_KEY || "").trim();
+if (url.includes("GANTI") || key.includes("GANTI")) return bootError("config.js belum diisi.\nIsi SUPABASE_URL dan SUPABASE_KEY (lihat README langkah 2).");
+if (!/^https?:\/\/\S+$/.test(url)) return bootError("SUPABASE_URL di config.js harus diawali https://");
+if (!key) return bootError("SUPABASE_KEY di config.js masih kosong.");
+if (key.startsWith("sb_secret_")) return bootError("Itu SECRET key. Ganti dengan publishable key, lalu buat ulang secret key tersebut di Supabase.");
 const $ = s => document.querySelector(s);
 const view = $("#view"), modal = $("#modal");
 const TOKEN = "kontrakan-sesi";
@@ -8,7 +18,7 @@ const store = {
   set: v => { try { v ? localStorage.setItem(TOKEN, v) : localStorage.removeItem(TOKEN); } catch {} }
 };
 let db;
-const connect = token => db = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_KEY,
+const connect = token => db = window.supabase.createClient(url, key,
   { auth: { persistSession: false }, global: { headers: token ? { "x-session": token } : {} } });
 connect(store.get());
 async function rpc(name, args) {
@@ -384,15 +394,15 @@ window.addEventListener("hashchange", () => { if (data) render(); });
 
 let setup = false;   // true = belum ada akun sama sekali
 async function showLogin(message = "") {
-  $("#app").hidden = true; $("#login").hidden = false;
+  $("#boot").hidden = true; $("#app").hidden = true; $("#login").hidden = false;
   try { setup = !(await rpc("has_account")); }
-  catch (e) { message = "Tidak bisa terhubung ke database. Cek config.js dan supabase.sql."; }
+  catch (e) { message = "Tidak bisa terhubung ke database. Cek config.js dan supabase.sql. (" + e.message + ")"; }
   $("#loginHint").hidden = $("#againRow").hidden = !setup;
   $("#loginForm button").textContent = setup ? "Buat akun" : "Masuk";
   $("#loginError").textContent = message;
 }
 async function start() {
-  try { await load(); $("#login").hidden = true; $("#app").hidden = false; render(); }
+  try { await load(); $("#boot").hidden = true; $("#login").hidden = true; $("#app").hidden = false; render(); }
   catch (e) { await showLogin(e.message); }
 }
 $("#loginForm").onsubmit = async e => {
