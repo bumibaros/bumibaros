@@ -356,7 +356,7 @@ const actions = {
       <input inputmode="numeric" data-money value="${a.toLocaleString("id-ID")}" aria-label="Jumlah" required>
       <button type="button" class="small danger" data-row="del" aria-label="Hapus bulan">×</button></div>`;
     formModal(`Hutang · ${t.tenant_name}`,
-      `<p class="muted">Isi bulan yang masih ada hutang. Berkurang otomatis kalau penyewa bayar lebih dari sewa bulan itu, mulai dari bulan terbaru.</p>
+      `<p class="muted">Sewa yang belum lunas saat bulan berganti otomatis masuk di sini. Anda bisa menambah bulan lama, mengubah jumlah, atau menghapusnya.</p>
        <div id="debtrows">${before.map(d => line(d.m, d.a)).join("")}</div>
        <button type="button" data-row="add">+ Bulan</button><p>Total: <b id="debttotal"></b></p>`,
       async () => {
@@ -367,8 +367,11 @@ const actions = {
           need(!rows.has(m.value), `Bulan ${bln(m.value)} diisi dua kali.`);
           rows.set(m.value, need(num(a.value), "Jumlah harus diisi."));
         }
-        const debts = [...rows].sort().map(([m, a]) => ({ m, a }));
-        if (JSON.stringify(debts) !== JSON.stringify(before)) await save("tenancies", { debts }, id);
+        if (JSON.stringify([...rows].sort()) === JSON.stringify(before.map(d => [d.m, d.a]))) return;
+        // bulan otomatis yang dihapus disimpan sebagai 0 agar tidak muncul lagi
+        for (let i = L.autoFrom(t); i < L.mIndex(thisMonth); i++) if (!rows.has(L.mKey(i))) rows.set(L.mKey(i), 0);
+        const stamp = Date.now();
+        await save("tenancies", { debts: [...rows].sort().map(([m, a]) => ({ m, a, t: stamp })) }, id);
       });
     const form = modal.querySelector("form");
     const total = () => $("#debttotal").textContent = rp([...form.querySelectorAll(".debtrow [data-money]")].reduce((s, i) => s + num(i.value), 0));

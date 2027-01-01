@@ -25,7 +25,8 @@ Tidak perlu email dan tidak perlu mengatur Authentication di Supabase.
 ## Cara pakai
 1. **Atur > Ubah saldo awal**: isi uang kas dan bank saat ini.
 2. **Kontrakan > + Kontrakan**, lalu **+ Penyewa**.
-3. **Isi hutang**: klik **+ Bulan**, pilih bulan dan jumlahnya. Bulan yang lewat tanpa dibayar **tidak** otomatis masuk daftar.
+3. Sewa yang belum lunas saat bulan berganti **otomatis jadi hutang** (sejak penyewa dicatat, paling awal Des 2026).
+   Lewat **Isi hutang** Anda bisa menambah bulan lama, mengubah, atau menghapusnya.
 4. Tombol **Bayar** otomatis menambah saldo kas/bank. Jangan diinput lagi di Arus Kas.
    Uang mengisi sewa bulan saat bayar dulu, sisanya mengurangi hutang dari bulan terbaru, lalu jadi bayar di muka.
 5. **Hapus** kontrakan, penyewa, atau pembeli ikut menghapus pembayarannya dari Arus Kas.
